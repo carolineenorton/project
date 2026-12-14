@@ -1,55 +1,93 @@
-# IST356 Project
+# Stock Market Performance Dashboard
 
-This is an **empty project repository**. Fork it to start your IST356 project. It has the same development environment as the course repository and the assignments, so everything you used in class (Python, pandas, Streamlit, FastAPI, Playwright, Jupyter, pytest) is ready to go.
+## Project Description
 
-**Project details, requirements, what to turn in, and the rubric are in the syllabus:**
-https://mafudge.github.io/ist356/syllabus.html#project
+The Stock Market Performance Dashboard is an interactive Streamlit
+application designed to help individual investors understand how a
+stock has performed over a selected period of time. Users can enter a
+stock ticker, select a date range, and choose an initial investment
+amount. The application collects historical stock data from Yahoo
+Finance, cleans and transforms the data, and compares the selected
+stock against SPY, an ETF that tracks the S&P 500. Users can explore
+historical prices, investment growth, monthly returns, and volatility
+through interactive visualizations.
 
-## Getting Started
+## Features
 
-1. Fork this repository to your own GitHub account.
-2. Open your fork in a GitHub Codespace, or clone it and choose **Reopen in Container** in VS Code (you need Docker Desktop). It uses the same `mafudge/ist356` image as the course.
-3. If your project needs a package the image doesn't have, add it to `requirements.txt`. It is installed when the container is created, or you can run `pip install -r requirements.txt` yourself.
+- Search for a stock using its ticker symbol.
+- Select a custom date range and initial investment amount.
+- View closing price, total return, annualized volatility, and investment value.
+- Compare stock performance against the S&P 500 benchmark.
+- Explore interactive charts and monthly returns.
+- Download daily and monthly financial data as CSV files.
 
-## Folder Layout
+## Data Sources
 
-| Folder / File | What goes there |
-| --- | --- |
-| `code/` | Your project's Python code. `code/project.py` is a small example; replace it with your own. |
-| `tests/` | Your tests. `test_unit.py` and `test_smoke.py` are examples to copy. |
-| `cache/` | Files your programs save, such as data you download and the output of each pipeline step. |
-| `requirements.txt` | Any extra packages your project needs. |
+Historical stock market data is collected from Yahoo Finance using
+the Python yfinance package.
 
-## Running Your Code
+- Yahoo Finance: https://finance.yahoo.com/
+- Benchmark: SPDR S&P 500 ETF (SPY)
 
-These are the same launch configurations as the course repo. From the VS Code **Run and Debug** panel, open a file and choose:
+## How to Install
 
-- **Python Debugger: Current File** runs the open file as a Python program.
-- **Streamlit Run: Current File** runs the open file as a Streamlit app.
-- **FastAPI Run: Current File** runs the open file as a FastAPI app with auto-reload.
+Clone the repository and open it in VS Code using the course
+development container.
 
-From a terminal, run the commands from the repository root:
+Install the required packages by running:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## How to Run
+
+To run the complete data pipeline:
 
 ```bash
 python code/project.py
-streamlit run code/your_app.py
 ```
 
-## Running Tests
-
-The tests work the same way as in the assignments. Use the **Testing** panel in VS Code, or run this from the repository root:
+To launch the interactive Streamlit dashboard:
 
 ```bash
-pytest tests
+python -m streamlit run code/app.py
 ```
 
-There are two kinds of example tests:
+Enter a stock ticker, select a date range and investment amount,
+and click Analyze Stock.
 
-- **Unit tests** (`tests/test_unit.py`) check one function at a time on small inputs you can work out by hand.
-- **Smoke tests** (`tests/test_smoke.py`) run a whole program and check that it finishes without crashing.
+## Data Pipeline
 
-`conftest.py` makes the modules in `code/` importable from your tests (`from project import word_count`). It also runs every test from the repository root, so paths like `cache/data.csv` work the same in your tests and your programs.
+1. Acquire historical stock and benchmark data from Yahoo Finance.
+2. Save raw datasets as CSV files.
+3. Clean column names, handle missing values, and remove duplicates.
+4. Merge stock and benchmark data by trading date.
+5. Calculate daily returns, cumulative returns, investment growth,
+   and annualized volatility.
+6. Group daily returns by month and calculate compounded monthly returns.
+7. Save processed datasets as CSV files.
+8. Display results through an interactive Streamlit dashboard.
 
-## Your README
+## Project Structure
 
-When you turn in your project, replace this file with your own `README.md`. See the syllabus for what it must include.
+- code/acquire.py - Downloads and saves historical stock data.
+- code/transform.py - Cleans, merges, and calculates financial metrics.
+- code/project.py - Runs the complete data pipeline.
+- code/app.py - Creates the interactive Streamlit dashboard.
+- tests/test_unit.py - Tests individual functions.
+- tests/test_smoke.py - Tests the complete pipeline using sample data.
+- cache/ - Stores raw and processed CSV files.
+- requirements.txt - Lists required Python packages.
+
+## Testing
+
+Run all unit and smoke tests using:
+
+```bash
+pytest tests -v
+```
+
+## AI Use Statement
+
+I used ChatGPT to brainstorm project ideas, help develop the structure of my code, and troubleshoot errors throughout the project. I ran and tested the code throughout the development process.
