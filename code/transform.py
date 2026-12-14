@@ -64,6 +64,32 @@ def calculate_returns(df: pd.DataFrame) -> pd.DataFrame:
 
     return df
 
+def calculate_investment(
+    df: pd.DataFrame, initial_investment: float
+) -> pd.DataFrame:
+    """Calculate investment growth for the stock and benchmark."""
+
+    df = df.copy()
+
+    if initial_investment <= 0:
+        raise ValueError("Initial investment must be positive")
+
+    df["investment_value"] = initial_investment * (
+        1 + df["cumulative_return"]
+    )
+
+    df["benchmark_value"] = initial_investment * (
+        1 + df["benchmark_cumulative_return"]
+    )
+
+    return df
+
+def calculate_volatility(df: pd.DataFrame) -> float:
+    """Calculate annualized stock volatility using daily returns."""
+
+    volatility = df["daily_return"].std() * (252 ** 0.5)
+
+    return volatility
 
 if __name__ == "__main__":
     stock_df = pd.read_csv("cache/stock_data.csv")
@@ -76,17 +102,18 @@ if __name__ == "__main__":
 
     returns_df = calculate_returns(merged_df)
 
-    print(returns_df.head())
-    print(returns_df.tail())
-    print(returns_df.shape)
-    print(returns_df.isna().sum())
+    investment_df = calculate_investment(returns_df, 1000)
 
-    print("Stock Return:")
-    print(returns_df["cumulative_return"].iloc[-1])
+    volatility = calculate_volatility(investment_df)
 
-    print("Benchmark Return:")
-    print(returns_df["benchmark_cumulative_return"].iloc[-1])
+    print(investment_df.tail())
+    print(investment_df.shape)
 
-    print("Excess Return:")
-    print(returns_df["excess_return"].iloc[-1])
-    
+    print("Final Investment Value:")
+    print(investment_df["investment_value"].iloc[-1])
+
+    print("Final Benchmark Value:")
+    print(investment_df["benchmark_value"].iloc[-1])
+
+    print("Annualized Volatility:")
+    print(f"{volatility:.2%}")
