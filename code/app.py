@@ -1,12 +1,9 @@
-import plotly.express as px
 from datetime import date, timedelta
 
-import streamlit as st
-
-from project import run_pipeline
-
 import pandas as pd
-
+import plotly.express as px
+import streamlit as st
+from project import run_pipeline
 
 # Page configuration
 st.set_page_config(
@@ -79,7 +76,7 @@ if submitted:
                 volatility,
             )
 
-        except Exception as e:
+        except (ValueError, OSError) as e:
             st.error(f"Unable to retrieve stock data: {e}")
 
 

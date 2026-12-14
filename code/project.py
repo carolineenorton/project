@@ -1,5 +1,4 @@
 import pandas as pd
-
 from acquire import get_stock_data, save_stock_data
 from transform import (
     calculate_investment,
