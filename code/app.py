@@ -5,6 +5,8 @@ import streamlit as st
 
 from project import run_pipeline
 
+import pandas as pd
+
 
 # Page configuration
 st.set_page_config(
@@ -233,6 +235,56 @@ if "results" in st.session_state:
         )
 
         st.plotly_chart(fig4, use_container_width=True)
+            # Performance summary
+    st.divider()
+    st.subheader("Performance Summary")
+
+    initial_value = final_df["investment_value"].iloc[0]
+    benchmark_value = final_df["benchmark_value"].iloc[-1]
+    benchmark_return = final_df["benchmark_cumulative_return"].iloc[-1]
+    excess_return = final_df["excess_return"].iloc[-1]
+
+    summary_df = pd.DataFrame({
+        "Metric": [
+            "Initial Investment",
+            "Ending Value",
+            "Total Profit/Loss",
+            "Total Return",
+        ],
+        ticker: [
+            f"${initial_value:,.2f}",
+            f"${final_value:,.2f}",
+            f"${final_value - initial_value:,.2f}",
+            f"{total_return:.2%}",
+        ],
+        "SPY Benchmark": [
+            f"${initial_value:,.2f}",
+            f"${benchmark_value:,.2f}",
+            f"${benchmark_value - initial_value:,.2f}",
+            f"{benchmark_return:.2%}",
+        ],
+    })
+
+    st.dataframe(
+        summary_df,
+        hide_index=True,
+        use_container_width=True,
+    )
+
+    if excess_return > 0:
+        st.success(
+            f"{ticker} outperformed SPY by "
+            f"{excess_return * 100:.2f} percentage points."
+        )
+
+    elif excess_return < 0:
+        st.error(
+            f"{ticker} underperformed SPY by "
+            f"{abs(excess_return) * 100:.2f} percentage points."
+        )
+
+    else:
+        st.info(f"{ticker} matched the performance of SPY.")
 
 else:
     st.info("Enter your investment settings and click Analyze Stock.")
