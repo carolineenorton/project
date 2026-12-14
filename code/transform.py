@@ -39,6 +39,31 @@ def merge_stock_data(
 
     return merged_df
 
+def calculate_returns(df: pd.DataFrame) -> pd.DataFrame:
+    """Calculate daily and cumulative returns for stock and benchmark."""
+
+    df = df.copy()
+
+    df["daily_return"] = df["adj_close"].pct_change(fill_method=None)
+
+    df["benchmark_daily_return"] = df["benchmark_adj_close"].pct_change(
+        fill_method=None
+    )
+
+    df["cumulative_return"] = (
+        df["adj_close"] / df["adj_close"].iloc[0]
+    ) - 1
+
+    df["benchmark_cumulative_return"] = (
+        df["benchmark_adj_close"] / df["benchmark_adj_close"].iloc[0]
+    ) - 1
+
+    df["excess_return"] = (
+        df["cumulative_return"] - df["benchmark_cumulative_return"]
+    )
+
+    return df
+
 
 if __name__ == "__main__":
     stock_df = pd.read_csv("cache/stock_data.csv")
@@ -49,7 +74,19 @@ if __name__ == "__main__":
 
     merged_df = merge_stock_data(stock_df, benchmark_df)
 
-    print(merged_df.head())
-    print(merged_df.columns)
-    print(merged_df.shape)
-    print(merged_df.isna().sum())
+    returns_df = calculate_returns(merged_df)
+
+    print(returns_df.head())
+    print(returns_df.tail())
+    print(returns_df.shape)
+    print(returns_df.isna().sum())
+
+    print("Stock Return:")
+    print(returns_df["cumulative_return"].iloc[-1])
+
+    print("Benchmark Return:")
+    print(returns_df["benchmark_cumulative_return"].iloc[-1])
+
+    print("Excess Return:")
+    print(returns_df["excess_return"].iloc[-1])
+    
