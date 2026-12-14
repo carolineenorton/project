@@ -91,6 +91,30 @@ def calculate_volatility(df: pd.DataFrame) -> float:
 
     return volatility
 
+def calculate_monthly_returns(df: pd.DataFrame) -> pd.DataFrame:
+    """Calculate monthly returns for the stock and benchmark."""
+
+    df = df.copy()
+
+    df["month"] = df["date"].dt.to_period("M")
+
+    monthly_df = df.groupby("month")[
+        ["daily_return", "benchmark_daily_return"]
+    ].agg(lambda x: (1 + x).prod() - 1)
+
+    monthly_df = monthly_df.reset_index()
+
+    monthly_df = monthly_df.rename(
+        columns={
+            "daily_return": "monthly_return",
+            "benchmark_daily_return": "benchmark_monthly_return",
+        }
+    )
+
+    monthly_df["month"] = monthly_df["month"].astype(str)
+
+    return monthly_df
+
 if __name__ == "__main__":
     stock_df = pd.read_csv("cache/stock_data.csv")
     benchmark_df = pd.read_csv("cache/benchmark_data.csv")
@@ -117,3 +141,9 @@ if __name__ == "__main__":
 
     print("Annualized Volatility:")
     print(f"{volatility:.2%}")
+
+    monthly_df = calculate_monthly_returns(investment_df)
+
+    print("Monthly Returns:")
+    print(monthly_df)
+    print(monthly_df.shape)
