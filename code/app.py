@@ -1,3 +1,4 @@
+import plotly.express as px
 from datetime import date, timedelta
 
 import streamlit as st
@@ -101,6 +102,137 @@ if "results" in st.session_state:
     col4.metric("Investment Value", f"${final_value:,.2f}")
 
     st.divider()
+
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "Price History",
+        "Market Comparison",
+        "Investment Growth",
+        "Monthly Returns",
+    ])
+
+    # Historical stock price
+    with tab1:
+        st.subheader(f"{ticker} Historical Closing Price")
+
+        fig1 = px.line(
+            final_df,
+            x="date",
+            y="close",
+            labels={
+                "date": "Date",
+                "close": "Closing Price ($)",
+            },
+        )
+
+        fig1.update_traces(
+            line_color="#2563EB",
+            line_width=3,
+            fill="tozeroy",
+            fillcolor="rgba(37, 99, 235, 0.10)",
+        )
+
+        fig1.update_layout(
+            hovermode="x unified",
+            height=450,
+            yaxis_tickprefix="$",
+        )
+
+        st.plotly_chart(fig1, use_container_width=True)
+
+    # Market comparison
+    with tab2:
+        st.subheader(f"{ticker} vs. S&P 500 (SPY)")
+
+        comparison_df = final_df.rename(
+            columns={
+                "cumulative_return": ticker,
+                "benchmark_cumulative_return": "SPY Benchmark",
+            }
+        )
+
+        fig2 = px.line(
+            comparison_df,
+            x="date",
+            y=[ticker, "SPY Benchmark"],
+            color_discrete_sequence=["#2563EB", "#F59E0B"],
+            labels={
+                "date": "Date",
+                "value": "Cumulative Return",
+                "variable": "Investment",
+            },
+        )
+
+        fig2.update_traces(line_width=3)
+
+        fig2.update_layout(
+            hovermode="x unified",
+            yaxis_tickformat=".1%",
+            height=450,
+        )
+
+        st.plotly_chart(fig2, use_container_width=True)
+
+    # Investment growth
+    with tab3:
+        st.subheader("Growth of Initial Investment")
+
+        growth_df = final_df.rename(
+            columns={
+                "investment_value": ticker,
+                "benchmark_value": "SPY Benchmark",
+            }
+        )
+
+        fig3 = px.line(
+            growth_df,
+            x="date",
+            y=[ticker, "SPY Benchmark"],
+            color_discrete_sequence=["#2563EB", "#F59E0B"],
+            labels={
+                "date": "Date",
+                "value": "Investment Value ($)",
+                "variable": "Investment",
+            },
+        )
+
+        fig3.update_traces(line_width=3)
+
+        fig3.update_layout(
+            hovermode="x unified",
+            yaxis_tickprefix="$",
+            height=450,
+        )
+
+        st.plotly_chart(fig3, use_container_width=True)
+
+    # Monthly returns
+    with tab4:
+        st.subheader(f"{ticker} Monthly Returns")
+
+        colors = [
+            "#16A34A" if value >= 0 else "#DC2626"
+            for value in monthly_df["monthly_return"]
+        ]
+
+        fig4 = px.bar(
+            monthly_df,
+            x="month",
+            y="monthly_return",
+            labels={
+                "month": "Month",
+                "monthly_return": "Monthly Return",
+            },
+        )
+
+        fig4.update_traces(marker_color=colors)
+
+        fig4.update_layout(
+            yaxis_tickformat=".1%",
+            xaxis_type="category",
+            height=450,
+        )
+
+        st.plotly_chart(fig4, use_container_width=True)
 
 else:
     st.info("Enter your investment settings and click Analyze Stock.")
